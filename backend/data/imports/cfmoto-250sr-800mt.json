@@ -69,7 +69,7 @@
         "arka-lastik": "140/60-17",
 
         "far-tipi": "LED",
-        "gosterge-paneli": "TFT"
+        "gosterge-paneli": "TFT Ekran"
       },
       "variants": [
         { "sku": "CFM-250SR24-GRI", "color": "Gri", "price": null, "stock_quantity": 0, "barcode": null, "is_default": true, "is_active": true },
@@ -109,7 +109,7 @@
 
         "motor-hacmi": 799,
         "silindir-sayisi": 2,
-        "motor-tipi": "Sıralı İki Silindir",
+        "motor-tipi": "Paralel İkiz",
         "sogutma-sistemi": "Sıvı Soğutmalı",
         "supap-sayisi": 8,
         "sikistirma-orani": "12.7:1",
@@ -145,7 +145,7 @@
         "arka-lastik": "150/70-17",
 
         "far-tipi": "LED",
-        "gosterge-paneli": "TFT",
+        "gosterge-paneli": "TFT Ekran",
         "usb-sarj-girisi": true,
         "anahtarsiz-calistirma": false
       },
