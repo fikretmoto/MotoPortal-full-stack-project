@@ -149,7 +149,7 @@
         {
           "sku": "MND-SB100I-KRM",
           "color": "Kırmızı",
-          "price": 75000,
+          "price": null,
           "stock_quantity": 0,
           "barcode": null,
           "is_default": true,

@@ -1,0 +1,161 @@
+{
+  "format_version": 2,
+  "products": [
+    {
+      "product": {
+        "slug": "cfmoto-250sr-2024",
+        "name": "CFMOTO 250SR (2024)",
+        "brand_slug": "cfmoto",
+        "brand_name": "CFMOTO",
+        "category_slug": "sport",
+        "vehicle_model": null,
+        "product_code": "CFM-250SR-2024",
+        "price": null,
+        "discount_price": null,
+        "currency": "TRY",
+        "stock_status": "in_stock",
+        "short_description": "249 cc sıvı soğutmalı tek silindir motor, çift kanallı ABS ve TFT ekranlı, A2 ehliyete uygun supersport motosiklet.",
+        "description": "CFMOTO 250SR, 249 cc sıvı soğutmalı DOHC tek silindir motoru, 6 ileri şanzımanı ve kaydırmalı debriyajıyla pist görünümünü günlük kullanıma taşıyan bir supersport modeldir. 37 mm ters ön çatal, merkezi arka amortisör, 292 mm ön ve 220 mm arka disk fren ile çift kanallı ABS standarttır. LED aydınlatma ve TFT gösterge paneliyle gelir.",
+        "instagram_url": null,
+        "video_url": null,
+        "whatsapp_number": null,
+        "cover_image": null,
+        "is_featured": false,
+        "is_active": true
+      },
+      "tags": [],
+      "attributes": {
+        "model-yili": "2024",
+        "renk": ["Gri", "Turuncu", "Siyah"],
+        "mensei-ulke": "Çin",
+
+        "motor-hacmi": 249,
+        "silindir-sayisi": 1,
+        "motor-tipi": "Tek Silindir",
+        "sogutma-sistemi": "Sıvı Soğutmalı",
+        "sikistirma-orani": "11.3:1",
+
+        "maksimum-guc": 26.1,
+        "maksimum-guc-devri": 9750,
+        "maksimum-tork": 22,
+        "maksimum-tork-devri": 7500,
+        "maksimum-hiz-max": 150,
+
+        "sanziman-tipi": "Manuel",
+        "vites-sayisi": 6,
+        "debriyaj-tipi": "Islak Multi-disk",
+        "son-aktarma-tipi": "Zincir",
+
+        "yakit-turu": "Benzin",
+        "yakit-sistemi": "Enjeksiyon",
+        "yakit-deposu": 12,
+        "yakit-tuketimi-min": 3.5,
+
+        "uzunluk": 2010,
+        "genislik": 750,
+        "yukseklik": 1080,
+        "dingil-mesafesi": 1360,
+        "sele-yuksekligi": 780,
+        "yerden-yukseklik": 120,
+        "bos-agirlik": 165,
+
+        "on-fren": "Disk",
+        "arka-fren": "Disk",
+        "abs": true,
+
+        "on-suspansiyon": "USD Fork (Ters Çevrilmiş)",
+        "arka-suspansiyon": "Mono Shock",
+        "on-lastik": "110/70-17",
+        "arka-lastik": "140/60-17",
+
+        "far-tipi": "LED",
+        "gosterge-paneli": "TFT"
+      },
+      "variants": [
+        { "sku": "CFM-250SR24-GRI", "color": "Gri", "price": null, "stock_quantity": 0, "barcode": null, "is_default": true, "is_active": true },
+        { "sku": "CFM-250SR24-TRN", "color": "Turuncu", "price": null, "stock_quantity": 0, "barcode": null, "is_default": false, "is_active": true },
+        { "sku": "CFM-250SR24-SYH", "color": "Siyah", "price": null, "stock_quantity": 0, "barcode": null, "is_default": false, "is_active": true }
+      ],
+      "images": [],
+      "highlight_images": [],
+      "resources": []
+    },
+    {
+      "product": {
+        "slug": "cfmoto-800mt-sport",
+        "name": "CFMOTO 800MT Sport",
+        "brand_slug": "cfmoto",
+        "brand_name": "CFMOTO",
+        "category_slug": "adventure",
+        "vehicle_model": null,
+        "product_code": "CFM-800MT-SPORT",
+        "price": null,
+        "discount_price": null,
+        "currency": "TRY",
+        "stock_status": "in_stock",
+        "short_description": "799 cc sıralı çift silindir motor, KYB ayarlı süspansiyon, viraj ABS'si ve hız sabitleyicili orta sınıf adventure motosiklet.",
+        "description": "CFMOTO 800MT Sport, 799 cc sıvı soğutmalı, 8 supaplı DOHC sıralı çift silindir motoru ve kaydırmalı debriyajıyla uzun yol ve hafif arazi kullanımı için tasarlanmış bir adventure motosiklettir. KYB ters ön çatal ve arka monoşok, 320 mm çift ön disk ile J.Juan radyal kaliperler, viraj ABS'si, Sport ve Rain sürüş modları, hız sabitleyici, LED aydınlatma ve 7 inç TFT ekran sunar. 19 litrelik depo ve 190 mm yerden yükseklik ile uzun menzilli yolculuklara hazırdır.",
+        "instagram_url": null,
+        "video_url": null,
+        "whatsapp_number": null,
+        "cover_image": null,
+        "is_featured": false,
+        "is_active": true
+      },
+      "tags": [],
+      "attributes": {
+        "renk": ["Siyah", "Mavi"],
+        "mensei-ulke": "Çin",
+
+        "motor-hacmi": 799,
+        "silindir-sayisi": 2,
+        "motor-tipi": "Sıralı İki Silindir",
+        "sogutma-sistemi": "Sıvı Soğutmalı",
+        "supap-sayisi": 8,
+        "sikistirma-orani": "12.7:1",
+
+        "maksimum-guc": 89.8,
+        "maksimum-guc-devri": 9250,
+        "maksimum-tork": 75,
+        "maksimum-tork-devri": 8000,
+
+        "sanziman-tipi": "Manuel",
+        "vites-sayisi": 6,
+        "debriyaj-tipi": "Islak Multi-disk",
+
+        "yakit-turu": "Benzin",
+        "yakit-sistemi": "Enjeksiyon",
+        "yakit-deposu": 19,
+
+        "uzunluk": 2234,
+        "genislik": 853,
+        "yukseklik": 1277,
+        "dingil-mesafesi": 1531,
+        "sele-yuksekligi": 825,
+        "yerden-yukseklik": 190,
+        "bos-agirlik": 231,
+
+        "on-fren": "Disk",
+        "arka-fren": "Disk",
+        "abs": true,
+
+        "on-suspansiyon": "USD Fork (Ters Çevrilmiş)",
+        "arka-suspansiyon": "Mono Shock",
+        "on-lastik": "110/80-19",
+        "arka-lastik": "150/70-17",
+
+        "far-tipi": "LED",
+        "gosterge-paneli": "TFT",
+        "usb-sarj-girisi": true,
+        "anahtarsiz-calistirma": false
+      },
+      "variants": [
+        { "sku": "CFM-800MTS-SYH", "color": "Siyah", "price": null, "stock_quantity": 0, "barcode": null, "is_default": true, "is_active": true },
+        { "sku": "CFM-800MTS-MAV", "color": "Mavi", "price": null, "stock_quantity": 0, "barcode": null, "is_default": false, "is_active": true }
+      ],
+      "images": [],
+      "highlight_images": [],
+      "resources": []
+    }
+  ]
+}
