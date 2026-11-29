@@ -88,6 +88,7 @@ class Command(BaseCommand):
             "short_description": product.short_description,
             "description": product.description,
             "instagram_url": product.instagram_url,
+            "video_url": product.video_url,
             "whatsapp_number": product.whatsapp_number,
             "cover_image": file_name_or_none(product.cover_image),
             "is_featured": product.is_featured,

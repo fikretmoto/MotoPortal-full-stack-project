@@ -1,0 +1,164 @@
+{
+  "format_version": 2,
+  "products": [
+    {
+      "product": {
+        "slug": "mondial-125-superboy-i",
+        "name": "125 Superboy i",
+        "brand_slug": "mondial",
+        "category_slug": "touring",
+        "vehicle_model": null,
+        "product_code": "MND-SB125I",
+        "price": "75000.00",
+        "discount_price": null,
+        "currency": "TRY",
+        "stock_status": "in_stock",
+        "short_description": "Euro 4 uyumlu, enjeksiyonlu 125 cc tek silindir motoruyla şehir içi ve günlük kullanım için ekonomik touring motosiklet.",
+        "description": "Mondial 125 Superboy i, hava soğutmalı 125 cc tek silindir motoru, 5 ileri manuel şanzımanı ve 12 litrelik yakıt deposuyla günlük kullanım ve kurye işleri için tasarlanmış pratik bir motosiklettir. Önde disk, arkada kampana fren, 18 inç jantlar ve çift amortisörlü arka süspansiyon ile şehir içi ve stabilize yollarda rahat bir sürüş sunar. Model artık üretilmemektedir.",
+        "instagram_url": null,
+        "video_url": null,
+        "whatsapp_number": null,
+        "cover_image": null,
+        "is_featured": false,
+        "is_active": true
+      },
+      "tags": [],
+      "attributes": {
+        "renk": ["Siyah", "Kırmızı"],
+
+        "motor-hacmi": 125,
+        "silindir-sayisi": 1,
+        "motor-tipi": "Tek Silindir",
+        "sogutma-sistemi": "Hava Soğutmalı",
+        "sikistirma-orani": "9.2:1",
+
+        "maksimum-guc": 9.8,
+        "maksimum-guc-devri": 8500,
+        "maksimum-tork": 8.8,
+        "maksimum-tork-devri": 7500,
+
+        "sanziman-tipi": "Manuel",
+        "vites-sayisi": 5,
+        "son-aktarma-tipi": "Zincir",
+
+        "yakit-turu": "Benzin",
+        "yakit-sistemi": "Enjeksiyon",
+        "yakit-deposu": 12,
+
+        "uzunluk": 1995,
+        "genislik": 765,
+        "yukseklik": 1075,
+        "dingil-mesafesi": 1280,
+        "bos-agirlik": 113,
+
+        "on-fren": "Disk",
+        "arka-fren": "Kampana",
+        "abs": false,
+
+        "on-suspansiyon": "Teleskopik Fork",
+        "arka-suspansiyon": "Çift Shock",
+        "on-lastik": "2.50-18",
+        "arka-lastik": "3.00-18"
+      },
+      "variants": [
+        {
+          "sku": "MND-SB125I-SYH",
+          "color": "Siyah",
+          "price": null,
+          "stock_quantity": 0,
+          "barcode": null,
+          "is_default": true,
+          "is_active": true
+        },
+        {
+          "sku": "MND-SB125I-KRM",
+          "color": "Kırmızı",
+          "price": 65000,
+          "stock_quantity": 0,
+          "barcode": null,
+          "is_default": false,
+          "is_active": true
+        }
+      ],
+      "images": [],
+      "highlight_images": [],
+      "resources": []
+    },
+    {
+      "product": {
+        "slug": "mondial-100-superboy-i",
+        "name": "100 Superboy i",
+        "brand_slug": "mondial",
+        "category_slug": "touring",
+        "vehicle_model": null,
+        "product_code": "MND-SB100I",
+        "price": "65000.00",
+        "discount_price": null,
+        "currency": "TRY",
+        "stock_status": "in_stock",
+        "short_description": "Euro 4 uyumlu, enjeksiyonlu 98 cc tek silindir motoruyla düşük tüketimli, günlük kullanıma uygun touring motosiklet.",
+        "description": "Mondial 100 Superboy i, hava soğutmalı 98 cc tek silindir motoru, 5 ileri manuel şanzımanı ve 12 litrelik yakıt deposuyla şehir içi ulaşım için ekonomik bir seçenektir. Önde disk, arkada kampana fren ve 18 inç jantlarla gelir; 150 kg taşıma kapasitesine sahiptir. Model artık üretilmemektedir.",
+        "instagram_url": null,
+        "video_url": null,
+        "whatsapp_number": null,
+        "cover_image": null,
+        "is_featured": false,
+        "is_active": true
+      },
+      "tags": [],
+      "attributes": {
+        "renk": ["Kırmızı"],
+
+        "motor-hacmi": 98,
+        "silindir-sayisi": 1,
+        "motor-tipi": "Tek Silindir",
+        "sogutma-sistemi": "Hava Soğutmalı",
+        "sikistirma-orani": "9.2:1",
+
+        "maksimum-guc": 7.4,
+        "maksimum-guc-devri": 8500,
+        "maksimum-tork": 6.3,
+        "maksimum-tork-devri": 8000,
+        "maksimum-hiz-max": 85,
+
+        "sanziman-tipi": "Manuel",
+        "vites-sayisi": 5,
+        "son-aktarma-tipi": "Zincir",
+
+        "yakit-turu": "Benzin",
+        "yakit-sistemi": "Enjeksiyon",
+        "yakit-deposu": 12,
+
+        "uzunluk": 1995,
+        "genislik": 765,
+        "yukseklik": 1065,
+        "dingil-mesafesi": 1280,
+        "bos-agirlik": 113,
+        "tasima-kapasitesi": 150,
+
+        "on-fren": "Disk",
+        "arka-fren": "Kampana",
+        "abs": false,
+
+        "on-suspansiyon": "Teleskopik Fork",
+        "arka-suspansiyon": "Çift Shock",
+        "on-lastik": "2.50-18",
+        "arka-lastik": "3.00-18"
+      },
+      "variants": [
+        {
+          "sku": "MND-SB100I-KRM",
+          "color": "Kırmızı",
+          "price": 75000,
+          "stock_quantity": 0,
+          "barcode": null,
+          "is_default": true,
+          "is_active": true
+        }
+      ],
+      "images": [],
+      "highlight_images": [],
+      "resources": []
+    }
+  ]
+}

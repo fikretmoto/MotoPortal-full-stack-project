@@ -1,0 +1,98 @@
+{
+  "format_version": 2,
+  "products": [
+    {
+      "product": {
+        "slug": "ornek-marka-blade-250",
+        "name": "Blade 250",
+        "brand_slug": "ornek-marka",
+        "brand_name": "Örnek Marka",
+        "category_slug": "naked",
+        "vehicle_model": null,
+        "product_code": "ORN-BLADE-250-2026",
+        "price": "189900.00",
+        "discount_price": null,
+        "currency": "TRY",
+        "stock_status": "in_stock",
+        "short_description": "Şehir içi kullanım için çevik, 250 cc naked motosiklet.",
+        "description": "Uzun açıklama metni buraya gelir.",
+        "instagram_url": null,
+        "video_url": null,
+        "whatsapp_number": null,
+        "cover_image": null,
+        "is_featured": false,
+        "is_active": true
+      },
+      "tags": [],
+      "attributes": {
+        "model-yili": "2026",
+        "renk": ["Siyah", "Kırmızı"],
+        "mensei-ulke": "Türkiye",
+        "garanti-suresi": 24,
+
+        "motor-hacmi": 249,
+        "silindir-sayisi": 1,
+        "motor-tipi": "Tek Silindir",
+        "sogutma-sistemi": "Sıvı Soğutmalı",
+        "supap-sayisi": 4,
+        "sikistirma-orani": "11.5:1",
+
+        "maksimum-guc": 26.5,
+        "maksimum-guc-devri": 9000,
+        "maksimum-tork": 22,
+        "maksimum-tork-devri": 7500,
+        "maksimum-hiz-max": 140,
+
+        "sanziman-tipi": "Manuel",
+        "vites-sayisi": 6,
+        "debriyaj-tipi": "Islak Multi-disk",
+        "son-aktarma-tipi": "Zincir",
+
+        "yakit-turu": "Benzin",
+        "yakit-sistemi": "Enjeksiyon",
+        "yakit-deposu": 13.5,
+        "yakit-tuketimi-min": 3.2,
+
+        "sele-yuksekligi": 795,
+        "bos-agirlik": 152,
+
+        "on-fren": "Disk",
+        "arka-fren": "Disk",
+        "abs": true,
+        "cbs": false,
+
+        "on-suspansiyon": "USD Fork (Ters Çevrilmiş)",
+        "arka-suspansiyon": "Mono Shock",
+        "on-lastik": "110/70-17",
+        "arka-lastik": "140/70-17",
+
+        "far-tipi": "LED",
+        "gosterge-paneli": "Dijital",
+        "usb-sarj-girisi": true
+      },
+      "variants": [
+        {
+          "sku": "ORN-BLADE-250-SYH",
+          "color": "Siyah",
+          "price": null,
+          "stock_quantity": 3,
+          "barcode": null,
+          "is_default": true,
+          "is_active": true
+        },
+        {
+          "sku": "ORN-BLADE-250-KRM",
+          "color": "Kırmızı",
+          "price": "192900.00",
+          "stock_quantity": 1,
+          "barcode": null,
+          "is_default": false,
+          "is_active": true
+        }
+      ],
+      "images": [],
+      "highlight_images": [],
+      "resources": []
+    }
+  ]
+}

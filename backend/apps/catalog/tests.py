@@ -1,4 +1,5 @@
 import csv
+import json
 import tempfile
 from decimal import Decimal
 from io import StringIO
@@ -7,8 +8,12 @@ from unittest.mock import ANY, MagicMock, patch
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import IntegrityError
 from django.test import SimpleTestCase, TestCase
 
+from apps.catalog.management.commands.import_product_bundle import (
+    Command as ImportBundleCommand,
+)
 from apps.catalog.models import (
     Attribute,
     AttributeGroup,
@@ -18,6 +23,12 @@ from apps.catalog.models import (
     CategoryAttribute,
     Product,
     ProductAttributeValue,
+    ProductHighlightImage,
+    ProductImage,
+    ProductResource,
+    ProductVariant,
+    Tag,
+    VehicleModel,
 )
 
 from rest_framework.test import APIClient
@@ -1074,3 +1085,422 @@ class ProductRoleAuthorizationTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
+
+
+class ImportProductBundleCommandTests(TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+
+        self.brand = Brand.objects.create(name="Ornek Marka", slug="ornek-marka")
+        self.tasitlar = Category.objects.create(name="Taşıtlar", slug="tasitlar")
+        self.motosiklet = Category.objects.create(
+            name="Motosiklet", slug="motosiklet", parent=self.tasitlar
+        )
+        self.naked = Category.objects.create(
+            name="Naked", slug="naked", parent=self.motosiklet
+        )
+        self.kask = Category.objects.create(name="Kask", slug="kask")
+        self.vehicle_model = VehicleModel.objects.create(
+            brand=self.brand, name="Blade 250", slug="blade-250"
+        )
+        self.tag = Tag.objects.create(name="Kampanyalı", slug="kampanyali")
+
+        group = AttributeGroup.objects.create(name="Motor", slug="motor")
+
+        def attribute(slug, data_type, options=()):
+            created = Attribute.objects.create(
+                group=group, name=slug, slug=slug, data_type=data_type
+            )
+            for order, value in enumerate(options):
+                AttributeOption.objects.create(
+                    attribute=created, value=value, display_order=order
+                )
+            return created
+
+        self.motor_hacmi = attribute("motor-hacmi", Attribute.DataType.INTEGER)
+        self.maksimum_guc = attribute("maksimum-guc", Attribute.DataType.DECIMAL)
+        self.motor_tipi = attribute(
+            "motor-tipi",
+            Attribute.DataType.SINGLE_SELECT,
+            ["Tek Silindir", "Paralel İkiz"],
+        )
+        self.renk = attribute(
+            "renk", Attribute.DataType.MULTI_SELECT, ["Siyah", "Kırmızı"]
+        )
+        self.abs = attribute("abs", Attribute.DataType.BOOLEAN)
+        self.on_lastik = attribute("on-lastik", Attribute.DataType.TEXT)
+        self.sogutma = attribute(
+            "sogutma-sistemi",
+            Attribute.DataType.SINGLE_SELECT,
+            ["Sıvı Soğutmalı"],
+        )
+
+        for linked in (
+            self.motor_hacmi,
+            self.maksimum_guc,
+            self.motor_tipi,
+            self.renk,
+            self.abs,
+            self.on_lastik,
+        ):
+            CategoryAttribute.objects.create(category=self.naked, attribute=linked)
+        CategoryAttribute.objects.create(
+            category=self.naked, attribute=self.sogutma, is_required=True
+        )
+
+    # --- yardımcılar ---------------------------------------------------
+    def write_bundle(self, data, name="bundle.json") -> str:
+        path = Path(self.temp_dir.name) / name
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return str(path)
+
+    def run_import(self, data, *args) -> str:
+        out = StringIO()
+        call_command(
+            "import_product_bundle", self.write_bundle(data), *args, stdout=out
+        )
+        return out.getvalue()
+
+    def run_import_expect_error(self, data, *args) -> str:
+        out = StringIO()
+        with self.assertRaises(CommandError):
+            call_command(
+                "import_product_bundle", self.write_bundle(data), *args, stdout=out
+            )
+        return out.getvalue()
+
+    def motorcycle_item(self, **product_overrides):
+        product = {
+            "name": "Blade 250",
+            "brand_slug": "ornek-marka",
+            "category_slug": "naked",
+            "vehicle_model": {"brand_slug": "ornek-marka", "slug": "blade-250"},
+            "price": "189900.00",
+            "currency": "TRY",
+            "stock_status": "in_stock",
+            "video_url": "https://cdn.example.com/blade.mp4",
+            "description": "Aciklama",
+        }
+        product.update(product_overrides)
+        return {
+            "product": product,
+            "tags": ["kampanyali"],
+            "attributes": {
+                "motor-hacmi": "249",
+                "maksimum-guc": 26.5,
+                "motor-tipi": "TEK SİLİNDİR",
+                "renk": ["siyah", "KIRMIZI"],
+                "abs": "evet",
+                "on-lastik": "110/70-17",
+            },
+            "variants": [
+                {
+                    "sku": "BLD250-SYH",
+                    "color": "Siyah",
+                    "stock_quantity": 3,
+                    "is_default": True,
+                },
+            ],
+            "images": [],
+            "highlight_images": [],
+            "resources": [],
+        }
+
+    def v2(self, *items):
+        return {"format_version": 2, "products": list(items)}
+
+    def make_existing_product(self, slug="blade-250-mevcut") -> Product:
+        product = Product.objects.create(
+            name="Mevcut Blade",
+            slug=slug,
+            brand=self.brand,
+            category=self.naked,
+            price=Decimal("100000.00"),
+            description="Admin aciklamasi",
+        )
+        ProductImage.objects.create(
+            product=product, image="products/gallery/admin.jpg"
+        )
+        ProductVariant.objects.create(product=product, sku="ADMIN-SKU", color="Mavi")
+        ProductResource.objects.create(
+            product=product, title="Kilavuz", file="products/resources/kilavuz.pdf"
+        )
+        ProductHighlightImage.objects.create(
+            product=product,
+            attribute=self.motor_hacmi,
+            image="products/highlights/motor.jpg",
+        )
+        ProductAttributeValue.objects.create(
+            product=product, attribute=self.on_lastik, value="100/80-17"
+        )
+        ProductAttributeValue.objects.create(
+            product=product, attribute=self.abs, value="false"
+        )
+        return product
+
+    def values_of(self, product, attribute):
+        return sorted(
+            ProductAttributeValue.objects
+            .filter(product=product, attribute=attribute)
+            .values_list("value", flat=True)
+        )
+
+    # --- başarılı import -----------------------------------------------
+    def test_v2_import_creates_product_with_auto_slug_and_tolerant_options(self):
+        output = self.run_import(self.v2(self.motorcycle_item()))
+
+        product = Product.objects.get(slug="ornek-marka-blade-250")
+        self.assertEqual(product.video_url, "https://cdn.example.com/blade.mp4")
+        self.assertEqual(product.vehicle_model, self.vehicle_model)
+        self.assertEqual(product.price, Decimal("189900.00"))
+        self.assertEqual(list(product.tags.all()), [self.tag])
+        # Seçenekler AttributeOption'daki doğru yazımla kaydedilir.
+        self.assertEqual(self.values_of(product, self.motor_tipi), ["Tek Silindir"])
+        self.assertEqual(self.values_of(product, self.renk), ["Kırmızı", "Siyah"])
+        self.assertEqual(self.values_of(product, self.abs), ["true"])
+        self.assertEqual(self.values_of(product, self.motor_hacmi), ["249"])
+        self.assertEqual(self.values_of(product, self.maksimum_guc), ["26.5"])
+        self.assertEqual(product.variants.get().sku, "BLD250-SYH")
+        # Kategoriye bağlı boş özellikler uyarı olarak raporlanır.
+        self.assertIn("ZORUNLU ozellik(ler) bos: sogutma-sistemi", output)
+        self.assertIn("1/7 ozellik bos: sogutma-sistemi", output)
+        self.assertIn("Import tamamlandi: 1 urun.", output)
+
+    def test_v1_export_import_roundtrip_keeps_video_url(self):
+        self.run_import(self.v2(self.motorcycle_item(slug="blade-v1")))
+        export_path = Path(self.temp_dir.name) / "export.json"
+        call_command(
+            "export_product_bundle",
+            "blade-v1",
+            "--output",
+            str(export_path),
+            stdout=StringIO(),
+        )
+        exported = json.loads(export_path.read_text(encoding="utf-8"))
+        self.assertEqual(exported["format_version"], 1)
+        self.assertEqual(
+            exported["product"]["video_url"], "https://cdn.example.com/blade.mp4"
+        )
+
+        Product.objects.filter(slug="blade-v1").delete()
+        call_command("import_product_bundle", str(export_path), stdout=StringIO())
+
+        product = Product.objects.get(slug="blade-v1")
+        self.assertEqual(product.video_url, "https://cdn.example.com/blade.mp4")
+        self.assertEqual(self.values_of(product, self.renk), ["Kırmızı", "Siyah"])
+
+    # --- doğrulama ve rollback -----------------------------------------
+    def test_all_errors_are_collected_and_nothing_is_written(self):
+        good = self.motorcycle_item(slug="iyi-urun")
+        bad = self.motorcycle_item(slug="kotu-urun", currency="GBP")
+        bad["attributes"]["motor-tipi"] = "Dort Zamanli"
+        bad["attributes"]["motor-hacmi"] = "abc"
+        bad["variants"] = [{"sku": "BLD250-SYH"}]  # dosya içinde tekrar
+
+        output = self.run_import_expect_error(self.v2(good, bad))
+
+        self.assertEqual(Product.objects.count(), 0)
+        self.assertIn("HICBIR SEY YAZILMADI", output)
+        self.assertIn(
+            "gecersiz secenek 'Dort Zamanli'. Gecerli secenekler: "
+            "Tek Silindir, Paralel İkiz",
+            output,
+        )
+        self.assertIn("gecersiz tam sayi: 'abc'", output)
+        self.assertIn("currency: gecersiz deger 'GBP'", output)
+        self.assertIn(
+            "Dosya icinde tekrar eden varyant sku'su: 'BLD250-SYH'", output
+        )
+
+    def test_database_error_during_write_rolls_back_whole_file(self):
+        first = self.motorcycle_item(
+            slug="ilk", brand_slug="yeni-marka", vehicle_model=None
+        )
+        second = self.motorcycle_item(slug="ikinci", vehicle_model=None)
+        second["variants"] = [{"sku": "IKINCI-1"}]
+
+        original = ImportBundleCommand._write_media
+        calls = {"count": 0}
+
+        def failing_write_media(command, plan, product):
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise IntegrityError("simule edilen hata")
+            return original(command, plan, product)
+
+        with patch.object(ImportBundleCommand, "_write_media", failing_write_media):
+            self.run_import_expect_error(self.v2(first, second), "--create-brands")
+
+        self.assertEqual(calls["count"], 2)
+        self.assertFalse(
+            Product.objects.filter(slug__in=["ilk", "ikinci"]).exists()
+        )
+        self.assertFalse(Brand.objects.filter(slug="yeni-marka").exists())
+
+    def test_dry_run_writes_then_rolls_back(self):
+        item = self.motorcycle_item(
+            slug="dry",
+            brand_slug="yeni-marka",
+            brand_name="Yeni Marka",
+            vehicle_model=None,
+        )
+        output = self.run_import(self.v2(item), "--dry-run", "--create-brands")
+
+        self.assertFalse(Product.objects.filter(slug="dry").exists())
+        self.assertFalse(Brand.objects.filter(slug="yeni-marka").exists())
+        self.assertIn("Marka olusturuldu: Yeni Marka", output)
+        self.assertIn("ozellik bos: sogutma-sistemi", output)
+        self.assertIn("transaction GERI ALINDI", output)
+
+    def test_missing_brand_fails_without_flag_and_is_created_with_flag(self):
+        item = self.motorcycle_item(
+            slug="m", brand_slug="yok-marka", vehicle_model=None
+        )
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn("Marka bulunamadi: slug=yok-marka", output)
+
+        self.run_import(self.v2(item), "--create-brands")
+        brand = Brand.objects.get(slug="yok-marka")
+        self.assertEqual(brand.name, "Yok Marka")
+        self.assertEqual(Product.objects.get(slug="m").brand, brand)
+
+    def test_missing_category_is_never_created(self):
+        item = self.motorcycle_item(slug="c", category_slug="olmayan")
+        output = self.run_import_expect_error(self.v2(item), "--create-brands")
+        self.assertIn("Kategori bulunamadi: slug=olmayan", output)
+        self.assertFalse(Category.objects.filter(slug="olmayan").exists())
+
+    def test_vehicle_model_on_non_vehicle_category_fails(self):
+        item = self.motorcycle_item(slug="kask-1", category_slug="kask")
+        item["attributes"] = {}
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn("sadece Tasitlar kategorisindeki", output)
+
+    def test_attribute_not_linked_to_exact_category_fails(self):
+        # Üst kategori (motosiklet) alt kategorinin (naked) özelliklerini
+        # devralmaz: kategori kalıtımı yok.
+        item = self.motorcycle_item(slug="mc", category_slug="motosiklet")
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn(
+            "Ozellik bu kategoriye bagli degil: category=motosiklet", output
+        )
+
+    def test_sku_and_product_code_used_by_other_product_fail(self):
+        other = self.make_existing_product(slug="baska")
+        other.product_code = "KOD-1"
+        other.save()
+        item = self.motorcycle_item(slug="yeni", product_code="KOD-1")
+        item["variants"] = [{"sku": "ADMIN-SKU"}]
+
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn("sku baska bir urunde kullaniliyor: 'ADMIN-SKU'", output)
+        self.assertIn("product_code zaten baska bir urunde kullaniliyor", output)
+
+    def test_multiple_default_variants_fail(self):
+        item = self.motorcycle_item(slug="v")
+        item["variants"] = [
+            {"sku": "A", "color": "Siyah", "is_default": True},
+            {"sku": "B", "color": "Kirmizi", "is_default": True},
+        ]
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn("Birden fazla varsayilan varyant", output)
+
+    # --- tekrar import davranışı ---------------------------------------
+    def test_existing_product_without_mode_flag_fails(self):
+        self.make_existing_product()
+        item = self.motorcycle_item(slug="blade-250-mevcut")
+        output = self.run_import_expect_error(self.v2(item))
+        self.assertIn("Urun zaten var", output)
+
+    def test_auto_slug_collision_fails_even_with_update(self):
+        self.make_existing_product(slug="ornek-marka-blade-250")
+        output = self.run_import_expect_error(
+            self.v2(self.motorcycle_item()), "--update"
+        )
+        self.assertIn("Otomatik uretilen slug zaten kullaniliyor", output)
+
+    def test_update_fully_syncs_and_deletes_missing_children(self):
+        product = self.make_existing_product()
+        item = self.motorcycle_item(slug="blade-250-mevcut", description=None)
+
+        output = self.run_import(self.v2(item), "--update")
+
+        product.refresh_from_db()
+        self.assertIn("SILINECEK", output)
+        self.assertEqual(product.name, "Blade 250")
+        self.assertEqual(product.description, "")
+        self.assertEqual(
+            list(product.variants.values_list("sku", flat=True)), ["BLD250-SYH"]
+        )
+        self.assertFalse(product.images.exists())
+        self.assertFalse(product.resources.exists())
+        self.assertFalse(product.highlight_images.exists())
+        self.assertEqual(self.values_of(product, self.on_lastik), ["110/70-17"])
+
+    def test_merge_updates_only_given_fields_and_never_deletes(self):
+        product = self.make_existing_product()
+        item = {
+            "product": {
+                "slug": "blade-250-mevcut",
+                "price": "120000",
+                "description": "",  # boş: dokunulmaz
+                "video_url": "https://cdn.example.com/yeni.mp4",
+            },
+            "tags": ["kampanyali"],
+            "attributes": {"motor-hacmi": 250, "abs": True},
+            "variants": [
+                {"sku": "ADMIN-SKU", "stock_quantity": 7},
+                {"sku": "YENI-SKU", "color": "Siyah"},
+            ],
+            "images": [{"image": "products/gallery/yeni.jpg"}],
+        }
+
+        output = self.run_import(self.v2(item), "--merge")
+
+        product.refresh_from_db()
+        self.assertIn("BIRLESTIRILECEK", output)
+        self.assertEqual(product.name, "Mevcut Blade")
+        self.assertEqual(product.description, "Admin aciklamasi")
+        self.assertEqual(product.price, Decimal("120000.00"))
+        self.assertEqual(product.video_url, "https://cdn.example.com/yeni.mp4")
+        self.assertEqual(product.category, self.naked)
+
+        # Admin'den eklenen görsel, varyant, kaynak ve highlight duruyor.
+        self.assertEqual(
+            sorted(product.images.values_list("image", flat=True)),
+            ["products/gallery/admin.jpg", "products/gallery/yeni.jpg"],
+        )
+        admin_variant = product.variants.get(sku="ADMIN-SKU")
+        self.assertEqual(admin_variant.color, "Mavi")
+        self.assertEqual(admin_variant.stock_quantity, 7)
+        self.assertTrue(product.variants.filter(sku="YENI-SKU").exists())
+        self.assertTrue(product.resources.filter(title="Kilavuz").exists())
+        self.assertTrue(product.highlight_images.exists())
+
+        # Verilmeyen özellik korunur, verilenler güncellenir.
+        self.assertEqual(self.values_of(product, self.on_lastik), ["100/80-17"])
+        self.assertEqual(self.values_of(product, self.motor_hacmi), ["250"])
+        self.assertEqual(self.values_of(product, self.abs), ["true"])
+        self.assertEqual(list(product.tags.all()), [self.tag])
+
+    def test_merge_twice_does_not_duplicate_images(self):
+        product = self.make_existing_product()
+        item = {
+            "product": {"slug": "blade-250-mevcut"},
+            "images": [{"image": "products/gallery/admin.jpg"}],
+        }
+        self.run_import(self.v2(item), "--merge")
+        self.run_import(self.v2(item), "--merge")
+        self.assertEqual(product.images.count(), 1)
+
+    def test_update_and_merge_are_mutually_exclusive(self):
+        with self.assertRaises(CommandError):
+            call_command(
+                "import_product_bundle",
+                self.write_bundle(self.v2(self.motorcycle_item())),
+                "--update",
+                "--merge",
+                stdout=StringIO(),
+                stderr=StringIO(),
+            )
