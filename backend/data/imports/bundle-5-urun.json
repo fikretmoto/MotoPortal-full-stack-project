@@ -113,7 +113,7 @@
           "Gri",
           "Beyaz"
         ],
-        "motor-hacmi": 124.9,
+        "motor-hacmi": 125,
         "silindir-sayisi": 1,
         "motor-tipi": "Tek Silindir",
         "sogutma-sistemi": "Sıvı Soğutmalı",
@@ -362,7 +362,7 @@
         "renk": [
           "Siyah",
           "Beyaz",
-          "Bordo"
+          "Kırmızı"
         ],
         "motor-hacmi": 124,
         "silindir-sayisi": 1,
