@@ -27,7 +27,7 @@
       "attributes": {
         "motor-hacmi": 249,
         "silindir-sayisi": 2,
-        "motor-tipi": "V2",
+        "motor-tipi": "V2 (V-Twin)",
         "sogutma-sistemi": "Sıvı Soğutmalı",
         "supap-sayisi": 8,
         "sikistirma-orani": "11.8:1",
@@ -358,7 +358,7 @@
         "arka-fren": "Kampana",
         "abs": false,
         "cbs": true,
-        "on-suspansiyon": "Teleskopik",
+        "on-suspansiyon": "Teleskopik Fork",
         "on-lastik": "90/90-12",
         "arka-lastik": "3.50-10"
       },
@@ -497,7 +497,7 @@
         "renk": [
           "Beyaz"
         ],
-        "motor-hacmi": 49.6,
+        "motor-hacmi": 50,
         "silindir-sayisi": 1,
         "motor-tipi": "Tek Silindir",
         "sogutma-sistemi": "Hava Soğutmalı",
